@@ -431,7 +431,9 @@ use Register\Customer;
 					if (isset($foundObject->otpVerified)) $this->otpVerified = $foundObject->otpVerified;
 					if (isset($foundObject->isMobile)) $this->isMobile = $foundObject->isMobile;
 					if (empty($foundObject->csrfToken)) {
-						$foundObject->csrfToken = $this->generateCSRFToken();
+						$cachedToken = $cache->getElement('csrfToken');
+						$foundObject->csrfToken = !empty($cachedToken) ? $cachedToken : $this->generateCSRFToken();
+						$cache->setElement('csrfToken', $foundObject->csrfToken);
 						$cache->set($foundObject,600);
 					}
 					$this->csrfToken = $foundObject->csrfToken;
@@ -952,14 +954,18 @@ use Register\Customer;
 			app_log("Current URI: " . $_SERVER['REQUEST_URI'], 'trace', __FILE__, __LINE__, 'otplogs');
 			
 			if ($configuration->getValueBool("use_otp") && isset($this->customer->id) && $this->customer?->requiresOTP() && $this->customer->id > 0 && $this->getOTPVerified() === false) {
-				// If OTP is required and not verified, redirect to OTP page
-				// But don't redirect if we're already on the OTP page to prevent loops
-				if (!preg_match('/\/_register\/otp/', $_SERVER['REQUEST_URI'])) {
+				// These pages have to work before the code is entered. Logout in particular
+				// must not be sent back here, or target=/_register/logout refreshes forever.
+				if (!$this->requestSkipsOtpGate()) {
 					app_log("Customer logged in but OTP not verified, redirecting to OTP page",'trace',__FILE__,__LINE__, 'otplogs');
-					header("Location: /_register/otp?target=".urlencode($_SERVER['REQUEST_URI']));
+					$returnTo = $_SERVER['REQUEST_URI'] ?? '/';
+					if ($this->otpReturnTarget($returnTo) === '') $returnTo = '';
+					$location = '/_register/otp';
+					if ($returnTo !== '') $location .= '?target='.urlencode($returnTo);
+					header("Location: ".$location);
 					exit;
 				} else {
-					app_log("Already on OTP page, not redirecting to prevent loop",'trace',__FILE__,__LINE__, 'otplogs');
+					app_log("OTP not verified, allowing ".$this->requestPath(),'trace',__FILE__,__LINE__, 'otplogs');
 				}
 			}
 			if (isset($this->customer->id) && $this->customer->id > 0) {
@@ -969,6 +975,24 @@ use Register\Customer;
 				app_log("User Not Yet Authenticated - no customer ID", 'trace', __FILE__, __LINE__, 'otplogs');
 				return false;
 			}
+		}
+
+		/** Pages a signed-in user can open before the authenticator code is accepted. */
+		private function requestSkipsOtpGate(): bool {
+			return (bool) preg_match('#^/_register/(otp|otp_recovery_sent|backup_code|recover_otp|reset_otp|logout)(/|$)#', $this->requestPath());
+		}
+
+		/** Drop return URLs that would send the browser back through login, logout, or the code page. */
+		public function otpReturnTarget(string $target): string {
+			$path = parse_url($target, PHP_URL_PATH);
+			if (!is_string($path) || $path === '') $path = $target;
+			if (preg_match('#^/_register/(otp|otp_recovery_sent|backup_code|recover_otp|reset_otp|logout|login)(/|$)#', $path)) return '';
+			return $target;
+		}
+
+		private function requestPath(): string {
+			$path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+			return is_string($path) ? $path : '';
 		}
 
 		/** @method isUser(user_id)
@@ -1128,17 +1152,34 @@ use Register\Customer;
 		 */
 		public function getCSRFToken() {
 			if (empty($this->csrfToken)) {
-				$this->csrfToken = $this->generateCSRFToken();
-				// cache() is null until the session has an id; verifyCSRFToken() already
-				// tolerates an uncached token, so skip caching instead of failing the page.
 				$cache = $this->cache();
-				if (empty($cache)) {
-					app_log("No cache available to store CSRF token for session " . $this->id, 'debug');
-				} else {
-					$cache->setElement('csrfToken', $this->csrfToken);
+				if ($cache && ! $cache->error()) {
+					$cachedToken = $cache->getElement('csrfToken');
+					if (! empty($cachedToken)) {
+						$this->csrfToken = $cachedToken;
+					}
 				}
 			}
+			if (empty($this->csrfToken)) {
+				$this->csrfToken = $this->generateCSRFToken();
+			}
+			$this->persistCSRFToken();
 			return $this->csrfToken;
+		}
+
+		private function persistCSRFToken(): void {
+			if (empty($this->csrfToken)) return;
+			$cache = $this->cache();
+			if (empty($cache) || $cache->error()) {
+				app_log("No cache available to store CSRF token for session " . $this->id, 'debug');
+				return;
+			}
+			$cache->setElement('csrfToken', $this->csrfToken);
+			$cachedObject = $cache->get();
+			if (is_object($cachedObject) && (($cachedObject->csrfToken ?? '') !== $this->csrfToken)) {
+				$cachedObject->csrfToken = $this->csrfToken;
+				$cache->set($cachedObject, 3600);
+			}
 		}
 
 		/** @method setOTPVerified(verified)

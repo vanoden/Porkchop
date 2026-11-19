@@ -769,6 +769,9 @@
 				'name' => 'Copy '.date('Y-m-d H:i'),
 				'description' => $src->description,
 				'instructions' => $src->instructions,
+				'require_captcha' => (int)$src->require_captcha,
+				'send_email' => (int)$src->send_email,
+				'notify_email' => (string)$src->notify_email,
 			))) {
 				$this->error($nv->error() ?: "Could not create version");
 			}
@@ -926,10 +929,15 @@
 							'options'	=> array(
 								'hidden',
 								'text',
+								'phone',
+								'email',
+								'country',
+								'state',
 								'checkbox',
 								'select',
 								'textarea',
-								'radio'
+								'radio',
+								'submit'
 							)
 						)
 					)
@@ -956,10 +964,15 @@
 							'options'	=> array(
 								'hidden',
 								'text',
+								'phone',
+								'email',
+								'country',
+								'state',
 								'checkbox',
 								'select',
 								'textarea',
-								'radio'
+								'radio',
+								'submit'
 							)
 						)
 					)
