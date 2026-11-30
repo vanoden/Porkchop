@@ -138,6 +138,30 @@
 			return $this->width - $this->padding_left - $this->padding_right - $this->border_left - $this->border_right;
 		}
 
+		/** @method backgroundColor(color)
+		 * Gets/Sets the background color of the graph.
+		 * @param color The color to set as the background.
+		 * @return color current background color.
+		 */
+		public function backgroundColor($color = null): mixed {
+			if ($color !== null) {
+				$this->_color_background = $this->_color_matrix[$color];
+			}
+			return $this->_color_background;
+		}
+
+		/** @method lineThickness(thickness)
+		 * Gets/Sets the line thickness for the graph.
+		 * @param thickness The thickness of the lines.
+		 * @return int current line thickness.
+		 */
+		public function lineThickness($thickness = null): int {
+			if ($thickness !== null) {
+				$this->line_thickness = $thickness;
+			}
+			return $this->line_thickness;
+		}
+
 		/** @method output(output_path)
 		 * Sets the output path for the rendered graph.
 		 * @param output_path The path to output the rendered graph to.
@@ -448,8 +472,8 @@
 			imagefilledrectangle($this->_image, $this->padding_left + $this->border_left, $this->padding_top + $this->border_top, $this->width - $this->padding_right - $this->border_right, $this->height - $this->padding_bottom - $this->border_bottom, $this->_color_foreground);
 
 			// Title
-			$this->title = "Version : 2 Datasets: " . count($this->data);
-			imagestring($this->_image, 4, $this->width / 2 - (strlen($this->title) * 3), $this->padding_top, $this->title, $this->_color_axis);
+			imagestring($this->_image, 8, $this->width / 2 - (strlen($this->title) * 3), $this->padding_top - 24, $this->title, $this->_color_axis);
+
 			// X and Y Axis
 			imageline($this->_image, $this->padding_left + $this->border_left, $this->padding_top + $this->border_top, $this->padding_left + $this->border_left, $this->height - $this->padding_bottom - $this->border_bottom, $this->_color_axis);
 			imageline($this->_image, $this->padding_left + $this->border_left, $this->height - $this->padding_bottom - $this->border_bottom, $this->width - $this->padding_right - $this->border_right, $this->height - $this->padding_bottom - $this->border_bottom, $this->_color_axis);
