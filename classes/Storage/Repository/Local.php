@@ -203,7 +203,7 @@
 
 			header("Content-Type: ".$file->mime_type);
 			header("Content-Length: ".filesize($this->_path()."/".$file->code));
-			header('Content-Disposition: filename="'.$file->name().'"');
+			header('Content-Disposition: '.contentDisposition($file->mime_type, $file->name()));
 			while (!feof($fh)) {
 				$buffer = fread($fh,8192);
 				print $buffer;

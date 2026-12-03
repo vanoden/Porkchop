@@ -431,7 +431,7 @@
 		 */
 		public function changePassword($password): bool {
 
-			if (isset($GLOBALS['_config']->register->minimum_password_strength) && $this->password_strength($password) < $GLOBALS['_config']->register->minimum_password_strength) {
+			if (!$this->passwordMeetsPolicy($password)) {
 				$this->error("Password needs more complexity");
 				return false;
 			}
@@ -457,8 +457,7 @@
 		 * @return bool True if valid, otherwise false
 		 */
 		public function validPassword($string): bool {
-			$strength = $this->password_strength($string);
-			return $strength >= $GLOBALS['_config']->register->minimum_password_strength;
+			return $this->passwordMeetsPolicy($string);
 		}
 
 		/** @method password_strength(string)
@@ -469,17 +468,38 @@
 		public function password_strength($string) {
 			# Initial score on length alone
 			$password_strength = strlen($string);
-	
+
 			# Subtract 1 as any one character will match below
 			$password_strength --;
-	
-			# Add Points for Each Type of Char
+
+			# Add Points for Each Type of Char. Any character that is not a letter or digit counts as a symbol.
 			if (preg_match('/[A-Z]/', $string)) $password_strength += 1;
-			if (preg_match('/[\@\$\_\-\.\!\&]/', $string)) $password_strength += 1;
+			if (preg_match('/[^A-Za-z0-9]/', $string)) $password_strength += 1;
 			if (preg_match('/\d/', $string)) $password_strength += 1;
 			if (preg_match('/[a-z]/', $string)) $password_strength += 1;
-	
+
 			return $password_strength;
+		}
+
+		/**
+		 * An 8 character password with upper case, lower case, a number, and a symbol meets the policy
+		 * even when the legacy score would land on the minimum.
+		 */
+		public function passwordMeetsPolicy($string): bool {
+			$min = 8;
+			if (isset($GLOBALS['_config']->register->minimum_password_strength)) {
+				$min = (int) $GLOBALS['_config']->register->minimum_password_strength;
+			}
+			if ($min < 1) $min = 8;
+			$string = (string) $string;
+			if (strlen($string) >= $min
+				&& preg_match('/[A-Z]/', $string)
+				&& preg_match('/[a-z]/', $string)
+				&& preg_match('/\d/', $string)
+				&& preg_match('/[^A-Za-z0-9]/', $string)) {
+				return true;
+			}
+			return $this->password_strength($string) >= $min;
 		}
 
 		/** @method auth_failures()

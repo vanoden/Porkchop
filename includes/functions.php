@@ -33,8 +33,7 @@
 	function strongPassword($string) {
 		$customer = new \Register\Customer();
 		if (!isset($GLOBALS['_config']->register->minimum_password_strength)) return true;
-		if ($customer->password_strength($string) > $GLOBALS['_config']->register->minimum_password_strength) return true;
-		return false;
+		return $customer->passwordMeetsPolicy($string);
 	}
 
 	/**
@@ -71,13 +70,19 @@
 			$minStrength = (int) $GLOBALS['_config']->register->minimum_password_strength;
 		}
 		$customer = new \Register\Customer();
-		$strength = $customer->password_strength($password);
-		if ($strength < $minStrength) {
-			$errors[] = "Password needs more complexity (score ".$strength." of ".$minStrength." required). Use a longer password with a mix of upper and lower case letters, numbers, and symbols (@\$_-.!&).";
+		if (!$customer->passwordMeetsPolicy($password)) {
+			$strength = $customer->password_strength($password);
+			$errors[] = "Password needs more complexity (score ".$strength." of ".$minStrength." required). Use at least ".$minStrength." characters with upper and lower case letters, a number, and a symbol.";
 			app_log("Password complexity ".$strength." < ".$minStrength, 'info');
 		}
 
 		return $errors;
+	}
+
+	function contentDisposition($mime, $filename) {
+		$inline = (bool) preg_match('#^(image|video|audio)/#i', (string) $mime);
+		$safe = str_replace(array('"', "\r", "\n"), '', (string) $filename);
+		return ($inline ? 'inline' : 'attachment').'; filename="'.$safe.'"';
 	}
 
 	function valid_email($email) {

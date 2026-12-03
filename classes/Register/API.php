@@ -366,11 +366,8 @@
 		 * check if password is strong enought
 		 */
 		function checkPasswordStrength() {
-			$person = new \Register\Customer();    	
-			$strength = $person->password_strength($_REQUEST["password"]);
-			$minPasswordStrength = 8;
-			if (isset($GLOBALS['_config']->register->minimum_password_strength)) $minPasswordStrength = $GLOBALS['_config']->register->minimum_password_strength;
-			if ($strength >= $minPasswordStrength) {
+			$person = new \Register\Customer();
+			if ($person->passwordMeetsPolicy($_REQUEST["password"] ?? '')) {
 				print "1";
 			} else {
 				print "0";
@@ -1479,11 +1476,15 @@
 		function searchOrganizationsByName() {
 			$this->requireAuth();
 			$organizationList = new \Register\OrganizationList();
-			$search = array();
-			$search['string'] = $_REQUEST['term'];
-			$search['_like'] = array('name');
-			$search['status'] = array('NEW','ACTIVE','EXPIRED');
-			$organizationsFound = $organizationList->search($search);
+			$term = trim((string) ($_REQUEST['term'] ?? $_REQUEST['name'] ?? ''));
+			if ($term === '') {
+				print $this->formatOutput(array(), 'json');
+				return;
+			}
+			$organizationsFound = $organizationList->find(array(
+				'name' => $term,
+				'status' => array('NEW','ACTIVE','EXPIRED'),
+			));
 
 			$results = array();
 			foreach ($organizationsFound as $organization) {
