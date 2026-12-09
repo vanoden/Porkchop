@@ -1,5 +1,7 @@
 <?php
-
+	/** @class Calendar\API
+	 *  Represents a Calendar of Events
+	 */
 	namespace Calendar;
 
 	class API Extends \API {
@@ -195,6 +197,8 @@
 		public function addCalendarEvent() {
 			$event = new \Calendar\Event();
 
+			$calendar = new \Calendar\Calendar();
+
 			if (!empty($_REQUEST['calendar_id'])) {
 				$calendar = new \Calendar\Calendar($_REQUEST['calendar_id']);
 				if ($calendar->error()) $this->error($calendar->error());
@@ -205,18 +209,66 @@
 				if (! $calendar->get($_REQUEST['calendar_code'])) $this->notFound('Calendar not found');
 			}
 
-			$parameters = [
-				'calendar_id'	=> $calendar->id,
-				'name'			=> $_REQUEST['name'],
-				'description'	=> $_REQUEST['description'],
-				'timestamp_start'	=> get_mysql_date($_REQUEST['timestamp_start']),
-				'timestamp_end'		=> get_mysql_date($_REQUEST['timestamp_end']),
-			];
-			$event = $calendar->addEvent($parameters);
+			if (empty($_REQUEST['name'])) {
+				$this->invalidRequest('Event name is required');
+			}
+
+			$event->name = $_REQUEST['name'];
+			$event->description = $_REQUEST['description'] ?? '';
+
+			if (!empty($_REQUEST['all_day']) && preg_match('/^(1|true|yes)$/i', $_REQUEST['all_day'])) {
+				$event->all_day(true);
+				if (!empty($_REQUEST['datetime_start'])) {
+					// Get Timestamp at beginning of the day for all-day events
+					$event->datetime_start(get_mysql_day($_REQUEST['datetime_start']).' 00:00:00');
+					if (!empty($_REQUEST['datetime_end'])) {
+						// Get Timestamp at end of the day for all-day events
+						$event->datetime_end(get_mysql_day($_REQUEST['datetime_end']).' 23:59:59');
+					}
+					else {
+						$event->datetime_end(get_mysql_day($_REQUEST['datetime_start']).' 23:59:59');
+					}
+				}
+				else {
+					$this->invalidRequest('Event is required for all-day events');
+				}
+			}
+			else {
+				if (!empty($_REQUEST['datetime_start'])) {
+					$event->datetime_start(get_mysql_date($_REQUEST['datetime_start']));
+				}
+				else {
+					$this->invalidRequest('Event start datetime is required');
+				}
+				if (!empty($_REQUEST['datetime_end'])) {
+					$event->datetime_end(get_mysql_date($_REQUEST['datetime_end']));
+				}
+				else {
+					$this->invalidRequest('Event end datetime is required');
+				}
+			} // End of datetime_start/datetime_end handling
+
+			$object_id = $calendar->addEvent($event);
+			if ($calendar->error()) {
+				$this->error($calendar->error());
+			}
+			$object = new \Calendar\Event($object_id);
+			$return = array(
+				"code" => $object->code,
+				"name" => $object->name,
+				"description" => $object->description,
+				"all_day" => $object->all_day(),
+				"timestamp_created" => $object->timestamp_created,
+				"timestamp_start" => $object->timestamp_start,
+				"timestamp_end" => $object->timestamp_end,
+				"calendar_id" => $object->calendar()->id,
+			);
+			// Convert array to object for APIResponse
+			$return = (object)$return;
 
 			$response = new \APIResponse();
 			$response->success(true);
-			$response->AddElement('event',$event);
+			$response->AddElement('event',$return);
 			$response->print();
 		}
 
@@ -262,9 +314,13 @@
 			$eventList = new \Calendar\EventList();
 			$events = $eventList->findAdvanced(array(),[],array());
 
+			$eventsArray = array();
+			foreach ($events as $event) {
+				$eventsArray[] = $event->toArray();
+			}
 			$response = new \APIResponse();
 			$response->success(true);
-			$response->AddElement('event',$events);
+			$response->AddElement('event',$eventsArray);
 			$response->print();
 		}
 
@@ -447,10 +503,28 @@
 							'type' => 'string',
 							'description' => 'Name of the event'
 						),
-						'timestamp_start' => array(
+						'description' => array(
+							'required' => false,
+							'type' => 'string',
+							'description' => 'Description of the event',
+							'validation_method' => 'Calendar::Event::safeString()'
+						),
+						'datetime_start' => array(
 							'required' => true,
-							'type' => 'int',
-							'description' => 'Start timestamp of the event'
+							'type' => 'string',
+							'description' => 'Start datetime of the event in common formats',
+							'validation_method' => 'Calendar::validDatetime()'
+						),
+						'datetime_end' => array(
+							'required' => false,
+							'type' => 'string',
+							'description' => 'End datetime of the event in common formats',
+							'validation_method' => 'Calendar::validDatetime()'
+						),
+						'all_day' => array(
+							'required' => false,
+							'type' => 'boolean',
+							'description' => 'Indicates if the event is an all-day event'
 						)
 					)
 				),
@@ -465,23 +539,39 @@
 							'required' => true,
 							'type' => 'int',
 							'description' => 'ID of the event to update',
+							'hidden' => true,
 							'requirement_group' => 0
 						),
 						'code' => array(
 							'required' => true,
 							'type' => 'string',
 							'description' => 'Code of the event to update',
-							'requirement_group' => 1
+							'requirement_group' => 1,
+							'validation_method' => 'Calendar::Event::validCode()'
 						),
 						'name' => array(
 							'required' => false,
 							'type' => 'string',
-							'description' => 'New name of the event'
+							'description' => 'New name of the event',
+							'validation_method' => 'Calendar::Event::safeString()'
+						),
+						'description' => array(
+							'required' => false,
+							'type' => 'string',
+							'description' => 'New description of the event',
+							'validation_method' => 'Calendar::Event::safeString()'
 						),
 						'timestamp_start' => array(
 							'required' => false,
-							'type' => 'int',
-							'description' => 'New start timestamp of the event'
+							'type' => 'string',
+							'description' => 'New start datetime of the event in common formats',
+							'validation_method' => 'Calendar::validDatetime()'
+						),
+						'timestamp_end' => array(
+							'required' => false,
+							'type' => 'string',
+							'description' => 'New end datetime of the event in common formats',
+							'validation_method' => 'Calendar::validDatetime()'
 						)
 					)
 				),

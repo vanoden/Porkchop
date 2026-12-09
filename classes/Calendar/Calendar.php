@@ -1,25 +1,37 @@
 <?php
+	/** @class Calendar
+	 * @brief Object representing a Calendar with events and users
+	 */
 	namespace Calendar;
 
 	use IntlGregorianCalendar;
 
 	class Calendar Extends \BaseModel {
-		public string $code = "";
-		public string $name = "";
-		public string $description = "";
-		public int $owner_id = 0;
-		public int $timestamp_created = 0;
-		public bool $public = false;
-		protected IntlGregorianCalendar $_timezone;
+		public string $code = "";					// Unique code for the calendar
+		public string $name = "";					// Name of the calendar
+		public string $description = "";			// Description of the calendar
+		public int $owner_id = 0;					// User ID of the owner of the calendar
+		public int $timestamp_created = 0;			// Timestamp of when the calendar was created
+		public bool $public = false;				// Whether the calendar is public or private
+		protected IntlGregorianCalendar $_timezone;	// Timezone of the calendar
 
+		/** @method public __construct($id = null)
+		 * Constructor for the Calendar class
+		 * @param int|null $id - Optional ID of the calendar to load
+		 */
 		public function __construct($id = null) {
 			$this->_tableName = 'calendar_calendars';
 			$this->_metaTableName = 'calendar_metadata';
 			$this->_tableMetaFKColumn = 'calendar_id';
-			$this->_addFields(['id','code','name','description','owner_id','timestamp_created','public']);
-            parent::__construct($id);
+			$this->_addFields(['code','name','description','owner_id','timestamp_created','public']);
+			parent::__construct($id);
 		}
 
+		/** @method public add($parameters = [])
+		 * Add a new Calendar to the database
+		 * @param array $parameters - Optional parameters for the new calendar
+		 * @return bool - True on success, false on failure
+		 */
 		public function add($parameters = []): bool {
 			$this->timestamp_created = time();
 			if (empty($parameters['code'])) {
@@ -31,32 +43,30 @@
 
 		/** @method public owner()
 		 * Get the User object for the owner of this Calendar
-		 * @return \Register\User - Owner User object
+		 * @return \Register\Person - Owner User object
 		 */
-		public function owner(): \Register\User {
-			$user = new \Register\User($this->owner_id);
+		public function owner(): \Register\Person {
+			$user = new \Register\Person($this->owner_id);
 			return $user;
 		}
 
-		/** @method public users()
+		/** @method public users(): array
 		 * Get an array of User objects who have access to this Calendar
 		 * @return array - Array of User objects
 		 */
 		public function users(): array {
-			$calendarUserList = new \Calendar\CalendarUserList();
+			$calendarUserList = new \Calendar\UserList();
 			return $calendarUserList->usersForCalendar($this->id);
 		}
 
-		/** @method function addUser(user)
+		/** @method function addFollower(user)
 		 * Add a User to this Calendar
-		 * @param \Register\User user - User object to add
+		 * @param \Register\Person user - User object to add
 		 * @return bool - True on success, false on failure
 		 */
-		public function addUser(\Register\User $user): bool {
-			$calendarUser = new \Calendar\CalendarUser();
-			$calendarUser->calendar_id = $this->id;
-			$calendarUser->user_id = $user->id;
-			return $calendarUser->save();
+		public function addFollower(\Register\Person $user): bool {
+			$calendarUserList = new \Calendar\UserList();
+			return $calendarUserList->add($this->id, $user->id);
 		}
 
 		/** @method public upcomingEvents(): array
@@ -76,5 +86,21 @@
 				'order' => 'asc'
 			];
 			return $eventList->findAdvanced($parameters,[],$controls);
+		}
+
+		/** @method public addEvent(\Calendar\Event $event): bool
+		 * Add an Event to this Calendar
+		 * @param \Calendar\Event $event - Event object to add
+		 * @return bool - True on success, false on failure
+		 */
+		public function addEvent(\Calendar\Event $event): ?int {
+			$event->calendar_id($this->id);
+			$event->add($event->toArray());
+			if ($event->error()) {
+				print_r($event->error());
+				$this->error($event->error());
+				return null;
+			}
+			return $event->id;
 		}
 	}
