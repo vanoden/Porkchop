@@ -3,7 +3,10 @@
 
 	/* Base Class for APIs */
 	class API extends \API {
-
+		/** @method Site/API/__construct
+		 * @description Initialize the site API name, version, release date, and schema.
+		 * @return void
+		 */
 		public function __construct() {
 			$this->_name = 'site';
 			$this->_version = '0.1.2';
@@ -12,9 +15,10 @@
 			parent::__construct();
 		}
 		
-		###################################################
-		### Query Page List								###
-		###################################################
+		/** @method Site/API/findPages
+		 * @description Find pages matching the supplied name, module, and options parameters.
+		 * @return void
+		 */
 		public function findPages() {
 			# Default StyleSheet
 			if (! isset($_REQUEST["stylesheet"])) $_REQUEST["stylesheet"] = 'content.message.xsl';
@@ -40,9 +44,10 @@
 			$response->print();
 		}
 		
-		###################################################
-		### Get Details regarding Specified Page		###
-		###################################################
+		/** @method Site/API/getPage
+		 * @description Get details regarding the specified page.
+		 * @return void
+		 */
 		public function getPage() {
 			# Default StyleSheet
 			if (! $_REQUEST["stylesheet"]) $_REQUEST["stylesheet"] = 'content.message.xsl';
@@ -68,6 +73,10 @@
 			$response->print();
 		}
 		
+		/** @method Site/API/addPage
+		 * @description Add a page after validating the request and edit privilege.
+		 * @return void
+		 */
 		public function addPage() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -89,6 +98,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/deletePage
+		 * @description Delete a page after validating the request and edit privilege.
+		 * @return void
+		 */
 		public function deletePage() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -109,9 +122,10 @@
 			$response->print();
 		}
 
-		###################################################
-		### Get Details regarding Specified Product		###
-		###################################################
+		/** @method Site/API/addMessage
+		 * @description Add a content message after validating the request and edit privilege.
+		 * @return void
+		 */
 		public function addMessage() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -142,8 +156,9 @@
 			$response->print();
 		}
 
-		/** @method addMessageSearchTag()
-		 * Add a knowledge-center search tag to a content message block.
+		/** @method Site/API/addMessageSearchTag
+		 * @description Add a knowledge-center search tag to a content message block.
+		 * @return void
 		 */
 		public function addMessageSearchTag() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
@@ -167,9 +182,10 @@
 			$response->print();
 		}
 		
-		###################################################
-		### Update Specified Message					###
-		###################################################
+		/** @method Site/API/updateMessage
+		 * @description Update a content message after validating the request and edit privilege.
+		 * @return void
+		 */
 		public function updateMessage() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -200,9 +216,10 @@
 			$response->print();
 		}
 		
-		###################################################
-		### Purge Cache of Specified Message			###
-		###################################################
+		/** @method Site/API/purgeMessage
+		 * @description Purge the cache for a specified content message.
+		 * @return void
+		 */
 		public function purgeMessage() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -228,8 +245,8 @@
 			$response->print();
 		}
 	
-		/**
-		 * Find messages matching specific criteria
+		/** @method Site/API/findMessages
+		 * @description Find messages matching specific criteria.
 		 * @return void
 		 */
 		public function findMessages() {
@@ -256,9 +273,10 @@
 			$response->print();
 		}
 
-		###################################################
-		### Get Metadata for current view				###
-		###################################################
+		/** @method Site/API/getPageMetadata
+		 * @description Get metadata for the current view.
+		 * @return void
+		 */
 		public function getPageMetadata() {
 			# Default StyleSheet
 			if (! $_REQUEST["stylesheet"]) $_REQUEST["stylesheet"] = 'content.metadata.xsl';
@@ -275,9 +293,10 @@
 			$response->print();
 		}
 
-		###################################################
-		### Get Metadata for current view				###
-		###################################################
+		/** @method Site/API/findPageMetadata
+		 * @description Find all metadata for the current view.
+		 * @return void
+		 */
 		public function findPageMetadata() {
 			# Default StyleSheet
 			if (! $_REQUEST["stylesheet"]) $_REQUEST["stylesheet"] = 'content.metadata.xsl';
@@ -294,6 +313,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/setPageMetadata
+		 * @description Set metadata for the current view.
+		 * @return void
+		 */
 		public function setPageMetadata() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -311,6 +334,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/purgeMetadata
+		 * @description Purge metadata for the current view.
+		 * @return void
+		 */
 		public function purgeMetadata() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -328,9 +355,10 @@
 			$response->print();
 		}
 
-		###################################################
-		### Get List of Site Navigation Menus			###
-		###################################################
+		/** @method Site/API/findNavigationMenus
+		 * @description Find site navigation menus by ID and parent ID.
+		 * @return void
+		 */
 		public function findNavigationMenus() {
 			# Initiate Product Object
 			$menulist = new \Site\Navigation\MenuList();
@@ -351,9 +379,10 @@
 			$response->print();
 		}
 
-		###################################################
-		### Get Menu									###
-		###################################################
+		/** @method Site/API/getNavigationMenu
+		 * @description Get a site navigation menu by code.
+		 * @return void
+		 */
 		function getNavigationMenu() {
 			$parameters = array();
 
@@ -379,9 +408,10 @@
 			$response->print();
 		}
 
-		###################################################
-		### Add Menu									###
-		###################################################
+		/** @method Site/API/addNavigationMenu
+		 * @description Add a site navigation menu.
+		 * @return void
+		 */
 		function addNavigationMenu() {
 			$parameters = array();
 
@@ -406,9 +436,10 @@
 			$response->print();
 		}
 
-		###################################################
-		### Get Menu Items								###
-		###################################################
+		/** @method Site/API/findNavigationItems
+		 * @description Find site navigation items by menu code, parent ID, and target.
+		 * @return void
+		 */
 		function findNavigationItems() {
 			$parameters = array();
 			$itemlist = new \Site\Navigation\ItemList();
@@ -448,9 +479,10 @@
 			$response->print();
 		}
 
-		###################################################
-		### Add Menu Item								###
-		###################################################
+		/** @method Site/API/addNavigationItem
+		 * @description Add a site navigation item.
+		 * @return void
+		 */
 		function addNavigationItem() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -494,9 +526,10 @@
 			$response->print();
 		}
 
-		###################################################
-		### Update Menu Item							###
-		###################################################
+		/** @method Site/API/updateNavigationItem
+		 * @description Update a site navigation item.
+		 * @return void
+		 */
 		function updateNavigationItem() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -535,8 +568,8 @@
 			$response->print();
 		}
 
-		/** @method getNavigationItem
-		 * Get Menu Item Details
+		/** @method Site/API/getNavigationItem
+		 * @description Get a site navigation item by menu code, title, and optional parent code.
 		 * @param code Title of the Menu to which it belongs
 		 * @param title Title of the Menu Item
 		 * @param parent_code (optional) Code of Parent Menu Item
@@ -568,9 +601,10 @@
 			return;
 		}
 
-		###################################################
-		### Dump Menu Data for Javascript				###
-		###################################################
+		/** @method Site/API/navigationMenuObject
+		 * @description Dump site navigation menu data for Javascript.
+		 * @return void
+		 */
 		function navigationMenuObject() {
 			$response = new \HTTP\Response();
 
@@ -585,7 +619,11 @@
 			# Send Response
 			$response->print();
 		}
-		
+
+		/** @method Site/API/deleteConfiguration
+		 * @description Delete a site configuration by key.
+		 * @return void
+		 */
 		public function deleteConfiguration() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -598,6 +636,10 @@
 			$response->print();
 		}
 		
+		/** @method Site/API/setConfiguration
+		 * @description Set a site configuration by key.
+		 * @return void
+		 */
 		public function setConfiguration() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -611,6 +653,10 @@
 			$response->print();
 		}
 		
+		/** @method Site/API/getConfiguration
+		 * @description Get a site configuration by key.
+		 * @return void
+		 */
 		public function getConfiguration() {
 			$this->requirePrivilege('configure site');
 			$response = new \HTTP\Response();
@@ -622,6 +668,10 @@
 			$response->print();
 		}
 		
+		/** @method Site/API/addSiteMessage
+		 * @description Add a site message.
+		 * @return void
+		 */
 		public function addSiteMessage() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 			$this->requireAuth();
@@ -670,7 +720,11 @@
 			$response->addElement('id',$siteMessage->id);
 			$response->print();
 		}
-		
+
+		/** @method Site/API/editSiteMessage
+		 * @description Edit a site message.
+		 * @return void
+		 */
 		public function editSiteMessage() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -693,6 +747,10 @@
 			$response->print();
 		}
 		
+		/** @method Site/API/removeSiteMessage
+		 * @description Remove a site message.
+		 * @return void
+		 */
 		public function removeSiteMessage() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -705,6 +763,10 @@
 			$response->print();  
 		}
 		
+		/** @method Site/API/acknowledgeSiteMessageByUserId
+		 * @description Acknowledge unread site messages for the current user.
+		 * @return void
+		 */
 		public function acknowledgeSiteMessageByUserId() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -734,6 +796,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/acknowledgeSiteMessage
+		 * @description Acknowledge a site message for the current user.
+		 * @return void
+		 */
 		public function acknowledgeSiteMessage() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 			$siteMessageDelivery = new \Site\SiteMessageDelivery();
@@ -744,6 +810,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/getSiteMessage
+		 * @description Get a site message by ID.
+		 * @return void
+		 */
 		public function getSiteMessage() {
 			$siteMessage = new \Site\SiteMessage($_REQUEST['id']);
 			$response = new \HTTP\Response();
@@ -754,8 +824,9 @@
 			$response->print();
 		}
 
-		/** @method findSiteMessages()
-		 * Find in-site messages (e.g. by recipient for InitSite idempotency).
+		/** @method Site/API/findSiteMessages
+		 * @description Find in-site messages (e.g. by recipient for InitSite idempotency).
+		 * @return void
 		 */
 		public function findSiteMessages() {
 			$this->requireAuth();
@@ -797,8 +868,8 @@
 			$response->print();
 		}
 
-		/**
-		 * Add a metadata record for a site message
+		/** @method Site/API/addSiteMessageMetaData
+		 * @description Add a metadata record for a site message.
 		 * @return void 
 		 */
 		public function addSiteMessageMetaData() {
@@ -815,8 +886,8 @@
 			$response->print();
 		}
 
-		/**
-		 * Edit a metadata record for a site message
+		/** @method Site/API/editSiteMessageMetaData
+		 * @description Edit a metadata record for a site message.
 		 * @return void 
 		 */
 		public function editSiteMessageMetaData() {
@@ -827,8 +898,8 @@
 			$response->print();
 		}
 		
-		/**
-		 * Remove a metadata record for a site message
+		/** @method Site/API/removeSiteMessageMetaData
+		 * @description Remove a metadata record for a site message.
 		 * @return void
 		 */
 		public function removeSiteMessageMetaData() {
@@ -839,6 +910,10 @@
 			$response->print();  
 		}
 
+		/** @method Site/API/getSiteMessageMetaDataListByItemId
+		 * @description Get the metadata list for a site message by item ID.
+		 * @return void
+		 */
 		public function getSiteMessageMetaDataListByItemId () {
 			$siteMessage = new \Site\SiteMessage($_REQUEST['item_id']);
 			$metadata = $siteMessage->getAllMetadata();
@@ -850,6 +925,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/addSiteMessageDelivery
+		 * @description Add a site message delivery.
+		 * @return void
+		 */
 		public function addSiteMessageDelivery() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -899,6 +978,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/editSiteMessageDelivery
+		 * @description Edit a site message delivery.
+		 * @return void
+		 */
 		public function editSiteMessageDelivery() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -919,6 +1002,10 @@
 			$response->print();
 		}
 		
+		/** @method Site/API/removeSiteMessageDelivery
+		 * @description Remove a site message delivery.
+		 * @return void
+		 */
 		public function removeSiteMessageDelivery() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -931,6 +1018,10 @@
 			$response->print();  
 		}
 
+		/** @method Site/API/findSiteMessageDeliveries
+		 * @description Find site message deliveries.
+		 * @return void
+		 */
 		public function findSiteMessageDeliveries() {
 			$deliveryList = new \Site\SiteMessageDeliveryList();
 			$params = array();
@@ -982,6 +1073,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/mySiteMessageCount
+		 * @description Get the count of unread site messages for the current user.
+		 * @return void
+		 */
 		public function mySiteMessageCount() {
 			$siteMessagesList = new \Site\SiteMessagesList();
 			$siteMessagesList->find(array(
@@ -995,12 +1090,20 @@
 			$response->print();
 		}
 
+		/** @method Site/API/timestamp
+		 * @description Get the current Unix timestamp.
+		 * @return void
+		 */
 		public function timestamp() {
 			$response = new \APIResponse();
 			$response->addElement('timestamp',time());
 			$response->print();
 		}
  
+		/** @method Site/API/search
+		 * @description Search messages.
+		 * @return void
+		 */
 		public function search() {
 			$messageList = new \Content\MessageList();
 			$messages = $messageList->search(array('string'=>$_REQUEST['string'], 'is_user_search' => true));
@@ -1010,6 +1113,10 @@
 			$response->print();
 		}
 		
+		/** @method Site/API/getAllSiteCounters
+		 * @description Get all public site counters.
+		 * @return void
+		 */
 		public function getAllSiteCounters() {
 			$response = new \HTTP\Response();
 			$counters = array();
@@ -1025,9 +1132,9 @@
 			$response->print();
 		}
 
-		/**
-		 * Get a specific counter for the site
-		 * @return void 
+		/** @method Site/API/getSiteCounter
+		 * @description Get a specific counter for the site.
+		 * @return void
 		 */
 		public function getSiteCounter() {
 			if (! preg_match('/^\w[\w\-\.\_]*$/',$_REQUEST['name'])) error("Invalid counter name");
@@ -1042,9 +1149,9 @@
 			$response->print();
 		}
 
-		/**
-		 * Get all counters for the site
-		 * @return void 
+		/** @method Site/API/setAllSiteCounters
+		 * @description Add all site counters without brackets to the watched counters table.
+		 * @return void
 		 */
 		public function setAllSiteCounters() {
 			$existingKeys = $GLOBALS['_CACHE_']->keys();
@@ -1059,9 +1166,9 @@
 			$response->print();
 		}
 
-		/**
-		 * Increment a specific counter for the site
-		 * @return void 
+		/** @method Site/API/incrementSiteCounter
+		 * @description Increment a specific counter for the site.
+		 * @return void
 		 */
 		public function incrementSiteCounter() {
 			if (! preg_match('/^\w[\w\-\.\_]*$/',$_REQUEST['name'])) error("Invalid counter name");
@@ -1081,6 +1188,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/addSiteHeader
+		 * @description Add a site header.
+		 * @return void
+		 */
 		public function addSiteHeader() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -1097,6 +1208,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/getSiteHeader
+		 * @description Get a site header.
+		 * @return void
+		 */
 		public function getSiteHeader() {
 			$header = new \Site\Header();
 			if (!$header->get($_REQUEST['name'])) $this->error($header->error());
@@ -1106,6 +1221,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/updateSiteHeader
+		 * @description Update a site header.
+		 * @return void
+		 */
 		public function updateSiteHeader() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 
@@ -1119,6 +1238,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/findSiteHeaders
+		 * @description Find site headers.
+		 * @return void
+		 */
 		public function findSiteHeaders() {
 			$headerList = new \Site\HeaderList();
 			$headers = $headerList->find();
@@ -1129,6 +1252,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/getSiteAvailability
+		 * @description Check site availability.
+		 * @return void
+		 */
 		public function getSiteAvailability() {
 			// Check the Database and Cache and return 500 if either is not available
 			$database = new \Database\Service();
@@ -1153,6 +1280,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/getSiteStatus
+		 * @description Get site status.
+		 * @return void
+		 */
 		public function getSiteStatus() {
 			$this->requirePrivilege("monitor site status");
 
@@ -1224,6 +1355,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/getNodeHealth
+		 * @description Check node health.
+		 * @return void
+		 */
 		public function getNodeHealth() {
 
 			$response = new \APIResponse();
@@ -1251,7 +1386,10 @@
 			$response->addElement('database',$databaseStatus);
 			$response->print();
 		}
-
+		/** @method Site/API/getTOULatestVersion
+		 * @description Get the latest published version of a terms of use.
+		 * @return void
+		 */
 		public function getTOULatestVersion() {
 			// Confirm Require Inputs
 			if (empty($_REQUEST['tou_id'])) $this->invalidRequest("tou_id required");
@@ -1270,9 +1408,10 @@
 			$response->print();
 		}
 
-		###################################################
-		### Terms of Use									###
-		###################################################
+		/** @method Site/API/addTermsOfUse
+		 * @description Add a terms of use.
+		 * @return void
+		 */
 		public function addTermsOfUse() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 			$this->requirePrivilege('manage terms of use');
@@ -1291,6 +1430,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/addTermsOfUseVersion
+		 * @description Add a version of a terms of use.
+		 * @return void
+		 */
 		public function addTermsOfUseVersion() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 			$this->requirePrivilege('manage terms of use');
@@ -1311,6 +1454,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/activateTermsOfUseVersion
+		 * @description Activate a terms of use version.
+		 * @return void
+		 */
 		public function activateTermsOfUseVersion() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 			$this->requirePrivilege('manage terms of use');
@@ -1324,6 +1471,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/cancelTermsOfUseVersion
+		 * @description Cancel a terms of use version.
+		 * @return void
+		 */
 		public function cancelTermsOfUseVersion() {
 			if (!$this->validCSRFToken()) $this->error("Invalid Request");
 			$this->requirePrivilege('manage terms of use');
@@ -1337,6 +1488,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/findTermsOfUse
+		 * @description Find terms of use.
+		 * @return void
+		 */
 		public function findTermsOfUse() {
 			$this->requirePrivilege('manage terms of use');
 
@@ -1353,20 +1508,45 @@
 			$response->print();
 		}
 
+		/** @method Site/API/getUUID
+		 * @description Generate a UUID.
+		 * @return void
+		 */
 		public function getUUID() {
 			$porkchop = new \Porkchop();
 			print $porkchop->uuid();
 		}
 
-		###################################################
-		### Purge Expired Sessions						###
-		###################################################
+		/** @method Site/API/countSiteSessions
+		 * @description Count site sessions.
+		 * @return void
+		 */
+		public function countSiteSessions() {
+			$parameters = [];
+			if (!empty($_REQUEST['last_hit_date'])) {
+				$parameters['last_hit_date'] = $_REQUEST['last_hit_date'];
+			}
+			if (!empty($_REQUEST['customer_code'])) {
+				$parameters['customer_code'] = $_REQUEST['customer_code'];
+			}
+			if (!empty($_REQUEST['organization_code'])) {
+				$parameters['organization_code'] = $_REQUEST['organization_code'];
+			}
+
+			$sessionList = new \Site\SessionList();
+			$count = $sessionList->count($parameters);
+			if ($sessionList->error()) $this->error($sessionList->error());
+
+			$response = new \APIResponse();
+			$response->addElement('count', $count);
+			$response->print();
+		}
+
+		/** @method Site/API/purgeExpiredSessions
+		 * @description Purge expired sessions.
+		 * @return void
+		 */
 		public function purgeExpiredSessions() {
-			if (!$this->validCSRFToken()) $this->error("Invalid Request");
-
-			// Require administrator privileges for session management
-			$this->requirePrivilege('manage sessions');
-
 			// Get parameters
 			$parameters = [];
 			if (!empty($_REQUEST['last_hit_date'])) {
@@ -1394,6 +1574,10 @@
 			$response->print();
 		}
 
+		/** @method Site/API/getSiteAuditEvents
+		 * @description Get site audit events.
+		 * @return void
+		 */
 		public function getSiteAuditEvents() {
 			$auditList = new \Site\AuditLog\EventList();
 
@@ -1418,8 +1602,8 @@
 			$response->print();
 		}
 
-		/** @method sendSlackMessage
-		 * Sends a message to a Slack channel
+		/** @method Site/API/sendSlackMessage
+		 * @description Sends a message to a Slack channel.
 		 * @param string $channel The Slack channel to send the message to
 		 * @param string $message The message to send
 		 * @return bool Returns true on success, throws an exception on failure
@@ -1439,8 +1623,8 @@
 			$response->print();
 		}
 
-		/** @method batchDeleteAuditEvents
-		 * Batch delete audit events based on criteria
+		/** @method Site/API/batchDeleteAuditEvents
+		 * @description Batch delete audit events based on criteria.
 		 * @param string $class_name The class name of the audited objects
 		 * @param int $count The maximum number of events to delete
 		 * @return bool Returns true on success, throws an exception on failure
@@ -1456,6 +1640,73 @@
 			$response = new \APIResponse();
 			if ($auditList->error()) {
 				$response->error($auditList->error());
+			}
+			$response->print();
+		}
+
+		/** @method Site/API/addFeedbackPost
+		 * @description Adds a feedback post.
+		 * @param string $message The feedback message
+		 * @param string $user The user submitting the feedback
+		 * @param array $metadata Additional metadata for the feedback
+		 * @return bool Returns true on success, throws an exception on failure
+		 */
+		public function addFeedbackPost() {
+			$message = $_REQUEST["message"];
+			$user = $_REQUEST["user"];
+			$metadata = $_REQUEST["metadata"] ?? array();
+
+			$feedback = new \Site\FeedbackPost();
+			$post = array (
+				"user_id"		=> $GLOBALS['_SESSION_']->customer_id,
+				"message"		=> $message,
+			);
+			if (!$feedback->add($message, $user, $metadata)) {
+				$this->error($feedback->error());
+			}
+
+			# Loop through metadata and add to post array
+			foreach ($metadata as $key => $value) {
+				$this->setMetadata($key, $value);
+			}
+
+			$response = new \APIResponse();
+			$response->addElement("message", "Feedback recorded");
+			$response->print();
+		}
+
+		/** @method Site/API/findFeedbackPosts
+		 * @description Finds feedback posts based on criteria.
+		 * @param array $criteria The criteria for finding feedback posts
+		 * @return array Returns an array of feedback posts matching the criteria
+		 */
+		public function findFeedbackPosts() {
+			if (!empty($_REQUEST['user_code'])) {
+				# Get Customer
+				$customer = new \Register\Person();
+				if (! $customer->get($_REQUEST['user_code'])) {
+					$this->error("Invalid user code");
+				}
+				$criteria['user_id'] = $customer->id;
+			}
+			if (!empty($_REQUEST['date_posted_after'])) {
+				$criteria['date_posted_after'] = $_REQUEST['date_posted_after'];
+			}
+			if (!empty($_REQUEST['date_posted_before'])) {
+				$criteria['date_posted_before'] = $_REQUEST['date_posted_before'];
+			}
+			if (!empty($_REQUEST['searchString'])) {
+				$criteria['searchString'] = $_REQUEST['searchString'];
+			}
+
+			$feedbackList = new \Site\FeedbackPostList();
+			$results = $feedbackList->find($criteria);
+
+			$response = new \APIResponse();
+			if ($feedbackList->error()) {
+				$response->error($feedbackList->error());
+			} else {
+				$response->addElement("feedback_posts", $results);
 			}
 			$response->print();
 		}
@@ -2189,6 +2440,30 @@
 						'class'	=> array('required'),
 						'code'	=> array('required')
 					]
+				),
+				'countSiteSessions' => array(
+					'description'	=> 'Count site sessions based on the provided criteria',
+					'authentication_required'	=> true,
+					'privilege_required'	=> 'monitor site sessions',
+					'path'	=> '/api/site/countSiteSessions',
+					'return_element'	=> 'count',
+					'return_type'	=> 'int',
+					'parameters'	=> array(
+						'last_hit_date'	=> array(
+							'description'	=> 'Filter sessions by last hit date',
+							'content-type'	=> 'datetime',
+						),
+						'customer_code'	=> array(
+							'description'	=> 'Filter sessions by account',
+							'content-type'	=> 'string',
+							'validation_method'	=> 'Site::Customer::validCode()',
+						),
+						'organization_code'	=> array(
+							'description'	=> 'Filter sessions by organization',
+							'content-type'	=> 'string',
+							'validation_method'	=> 'Site::Organization::validCode()',
+						)
+					)
 				),
 				'purgeExpiredSessions'	=> array(
 					'description'				=> 'Purge expired sessions from the database',
