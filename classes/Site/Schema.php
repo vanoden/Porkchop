@@ -818,6 +818,40 @@
 				$database->CommitTrans();
 			}
 
+			if ($this->version() < 34) {
+				app_log("Upgrading ".$this->module." schema to version 34",'notice',__FILE__,__LINE__);
+
+				$add_table_query = "
+					CREATE TABLE IF NOT EXISTS `site_feedback_posts` (
+						`id` int(11) NOT NULL AUTO_INCREMENT,
+						`user_id` int(11) NOT NULL,
+						`message` text NOT NULL,
+						`date_posted` datetime NOT NULL,
+						PRIMARY KEY (`id`)
+					) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+				";
+				if (! $database->Execute($add_table_query)) {
+					$this->SQLError("Creating site_feedback_posts table: ".$database->error());
+					return false;
+				}
+
+				$add_table_query = "
+					CREATE TABLE IF NOT EXISTS `site_feedback_metadata` (
+						`feedback_post_id` int(11) NOT NULL,
+						`key` varchar(255) NOT NULL,
+						`value` text,
+						PRIMARY KEY (`feedback_post_id`,`key`)
+					) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+				";
+				if (! $database->Execute($add_table_query)) {
+					$this->SQLError("Creating site_feedback_metadata table: ".$database->error());
+					return false;
+				}
+
+				$this->setVersion(34);
+				$database->CommitTrans();
+			}
+
 			return true;
 		}
 	}
