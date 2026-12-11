@@ -61,7 +61,15 @@
 		 */
 		public function count($count = null) {
 			if (isset($count) && is_numeric($count)) {
-				$this->count = $count;
+				$this->count = (int)$count;
+				// Keep start within a valid page so deep/bogus offsets do not show empty results
+				if ($this->count < 1) {
+					$this->startId = 0;
+				}
+				elseif ($this->startId >= $this->count) {
+					$lastPageStart = max(0, (int)(($this->totalPages() - 1) * $this->size));
+					$this->startId = $lastPageStart;
+				}
 				$this->endId = $this->startId + $this->size;
 				if ($this->endId > $this->count) $this->endId = $this->count;
 			}
@@ -243,7 +251,8 @@
 		 * @return string
 		 */
 		public function renderPages() {
-			if ($this->totalPages() > 1) {
+			$totalPages = (int)$this->totalPages();
+			if ($totalPages > 1) {
 				$string = '';
 				$string .= "<ul>\n";
 				if ($this->pageNumber() > 1) {
@@ -251,19 +260,26 @@
 					$string .= "<li><a href=\"".$this->prevPageLink()."\">&laquo; Prev</a></li>\n";
 				}
 
-				$start = max(1, $this->pageNumber() - $this->numberPageLinks);
-				$end = min($this->totalPages(), $this->pageNumber() + $this->numberPageLinks);
+				$current = (int)$this->pageNumber();
+				$window = (int)$this->numberPageLinks;
+				$start = max(1, $current - $window);
+				$end = min($totalPages, $current + $window);
 
-				// pad number of page links for small pages, there should be at least numberPageLinks doubled
-				if ($end <= $this->numberPageLinks * 2) $end = $end + ($this->numberPageLinks)-$this->pageNumber() + 1;
-				if ($this->numberPageLinks > $this->totalPages()) $end = $this->totalPages();
+				// Prefer a fuller window near the start/end, but never invent pages past totalPages
+				$desired = min($totalPages, max(1, $window * 2 + 1));
+				if (($end - $start + 1) < $desired) {
+					if ($start == 1) $end = min($totalPages, $start + $desired - 1);
+					elseif ($end == $totalPages) $start = max(1, $end - $desired + 1);
+				}
+				$start = max(1, min($start, $totalPages));
+				$end = max($start, min($end, $totalPages));
 
 				for ($i = $start; $i <= $end; $i++) {
 					$string .= "<li";
-					if ($i == $this->pageNumber()) $string .= ' class="active"';
+					if ($i == $current) $string .= ' class="active"';
 					$string .= "><a href=\"".$this->pageLink($i)."\">".$i."</a></li>\n";
 				}
-				if ($this->pageNumber() < $this->totalPages()) $string .= "<li><a href=\"".$this->nextPageLink()."\">Next &raquo;</a></li>\n";
+				if ($current < $totalPages) $string .= "<li><a href=\"".$this->nextPageLink()."\">Next &raquo;</a></li>\n";
 				$string .= "</ul>\n";
 				return $string;
 			}

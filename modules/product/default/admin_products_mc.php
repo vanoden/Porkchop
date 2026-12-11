@@ -41,7 +41,22 @@
     if (!empty($_REQUEST['status_deleted'])) $parameters['status'][] = 'DELETED';
 
 	$productlist = new \Product\ItemList();
-    $totalRecords = $productlist->count($parameters);
+
+	// Count matching products before applying pagination (ids-only find)
+	if ($can_proceed) {
+		$productlist->find($parameters, ['ids' => true]);
+		if ($productlist->error()) {
+			$page->addError($productlist->error());
+			$can_proceed = false;
+			$totalRecords = 0;
+		}
+		else {
+			$totalRecords = $productlist->count();
+		}
+	}
+	else {
+		$totalRecords = 0;
+	}
 
 	$pagination = new \Site\Page\Pagination();
 	$pagination->baseURI = isset($_SERVER['REQUEST_URI']) ? parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) : ($_SERVER['SCRIPT_URI'] ?? '');

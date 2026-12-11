@@ -22,7 +22,7 @@
 			)
 		),
 		"Site"			=> array(
-			"schema"	=> 33,
+			"schema"	=> 34,
 			"privileges"	=> array(
 				'send admin in-site message',
 				'edit site pages',
@@ -67,7 +67,7 @@
 			),
 		),
 		"Register"		=> array(
-			"schema"		=> 56,
+			"schema"		=> 57,
 			"privileges"	=> array(
 				"manage privileges",
 				"manage customers",

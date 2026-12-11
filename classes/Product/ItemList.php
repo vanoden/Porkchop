@@ -122,16 +122,23 @@
 				}
 			}
 			if (isset($parameters['status']) && is_array($parameters['status'])) {
-				// Validate all statuses first
-				foreach ($parameters['status'] as $status) {
-					if (! $validationclass->validStatus($status)) {
-						$this->error("Invalid Status: ".$status);
-						return [];
-					}
+				// Empty status array means no checkbox selected — default to ACTIVE
+				if (count($parameters['status']) < 1) {
+					$find_ids_query .= "
+				AND		p.status = 'ACTIVE'";
 				}
-				// Add the IN clause once after validation
-                $find_ids_query .= "
+				else {
+					// Validate all statuses first
+					foreach ($parameters['status'] as $status) {
+						if (! $validationclass->validStatus($status)) {
+							$this->error("Invalid Status: ".$status);
+							return [];
+						}
+					}
+					// Add the IN clause once after validation
+					$find_ids_query .= "
 				AND     p.status IN ('".implode("','",$parameters['status'])."')";
+				}
 			}
 			elseif (!empty($parameters['status']) && $validationclass->validStatus($parameters['status'])) {
                 $find_ids_query .= "
@@ -252,15 +259,38 @@
 				return [];
 			}
 
+			$returnIds = !empty($controls['ids']) || $this->_ids || $this->_countOnly;
             $items = array();
             while ($row = $rs->FetchRow()) {
                 // p.id is first selected; some drivers may return associative keys
                 $id = isset($row['id']) ? $row['id'] : $row[0];
-                $item = new Item($id);
 				$this->incrementCount();
-				array_push($items,$item);
+				if ($this->_countOnly) {
+					continue;
+				}
+				if ($returnIds) {
+					array_push($items, $id);
+				}
+				else {
+					$item = new Item($id);
+					array_push($items,$item);
+				}
 			}
 			return $items;
+		}
+
+		/** @method count(parameters = [])
+		 * Count matching products without loading full Item objects.
+		 * admin_products calls count($parameters) before the paginated find.
+		 * @param array $parameters
+		 * @return int
+		 */
+		public function count($parameters = []): int {
+			if (func_num_args() < 1) {
+				return parent::count();
+			}
+			$this->find($parameters, ['ids' => true]);
+			return parent::count();
 		}
 
 		/**
