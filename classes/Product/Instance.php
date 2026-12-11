@@ -8,6 +8,7 @@
 		public $organization;
 		public ?int $organization_id = null;
         public ?string $asset_code = null;
+		public string $status = 'ACTIVE';
 
 		/**
 		 * Constructor
@@ -93,17 +94,27 @@
 				return false;
 			}
 
+			$status = 'ACTIVE';
+			if (!empty($parameters['status'])) {
+				if (!$this->validStatus($parameters['status'])) {
+					$this->error("Invalid status");
+					return false;
+				}
+				$status = strtoupper($parameters['status']);
+			}
+
 			# Prepare Query to Add Device
 			$add_object_query = "
 				INSERT
-				    INTO	monitor_assets
+				    INTO	 monitor_assets
 				    (		asset_code,
 						    product_id,
 						    organization_id,
-							company_id
+							company_id,
+							status
 				    )
 				VALUES
-				(	?,?,?,?)
+				(	?,?,?,?,?)
 			";
 
 			// Add Parameters
@@ -111,6 +122,7 @@
 			$database->AddParam($parameters['product_id']);
 			$database->AddParam($parameters['organization_id']);
 			$database->AddParam($GLOBALS['_SESSION_']->company->id);
+			$database->AddParam($status);
 
 			$database->Execute($add_object_query);
 
@@ -310,6 +322,17 @@
 					return false;
 				}
 			}
+			if (isset($parameters['status']) && $parameters['status'] !== '' && strtoupper((string)$parameters['status']) != $this->status) {
+				if (!$this->validStatus($parameters['status'])) {
+					$this->error("Invalid status");
+					return false;
+				}
+				$status = strtoupper((string)$parameters['status']);
+				$update_object_query .= ",
+						status = ?";
+				$database->AddParam($status);
+				$updates[] = "Status changed to ".$status.".";
+			}
 
 			$update_object_query .= "
 				WHERE	asset_id = ?
@@ -503,5 +526,17 @@
 		 */
 		public function validCode($string): bool {
 			return parent::validCode($string);
+		}
+
+		/** @method public validStatus($string): bool
+		 * Valid monitor asset / product instance status values
+		 */
+		public function validStatus($string): bool {
+			return in_array(strtoupper((string)$string), array('ACTIVE', 'INACTIVE'), true);
+		}
+
+		/** @method public isActive(): bool */
+		public function isActive(): bool {
+			return strtoupper((string)$this->status) === 'ACTIVE';
 		}
 	}
