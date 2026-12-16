@@ -69,7 +69,11 @@
 		}
 		
 		public function header($key) {
-			return $this->_headers[$key];
+			if (isset($this->_headers[$key])) return $this->_headers[$key];
+			foreach ($this->_headers as $name => $value) {
+				if (strcasecmp($name, $key) === 0) return $value;
+			}
+			return null;
 		}
 		
 		public function cookies() {
