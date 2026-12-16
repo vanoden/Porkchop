@@ -152,7 +152,10 @@
 				$this->SQLError($database->ErrorMsg());
 				return null;
 			}
-			list($session_id) = $rs->FetchRow();
-			return new APICommunication($session_id);
+			$row = $rs->FetchRow();
+			if (!is_array($row) || !isset($row[0]) || !is_numeric($row[0])) {
+				return null;
+			}
+			return new APICommunication($row[0]);
 		}
 	}
