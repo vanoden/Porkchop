@@ -10,7 +10,23 @@
 
 	# Configure Pagination
     $pagination = new \Site\Page\Pagination();
-    $pagination->forwardParameters(array('hidden','deleted','expired','name','searchedTag'));
+    $pagination->forwardParameters(array('hidden','deleted','expired','name','searchedTag','sort_field','sort_direction'));
+	$pageSizeOptions = array(10, 25, 50, 100);
+	$pageSize = (int) $pagination->size();
+	if (!in_array($pageSize, $pageSizeOptions, true)) $pageSize = 25;
+	$pagination->size($pageSize);
+
+	$sortColumns = array('code', 'name', 'status', 'members', 'devices');
+	$sortField = $_REQUEST['sort_field'] ?? 'name';
+	if (!in_array($sortField, $sortColumns, true)) {
+		$page->addError('Invalid sort field');
+		$sortField = 'name';
+	}
+	$sortDirection = strtolower((string) ($_REQUEST['sort_direction'] ?? 'asc'));
+	if (!in_array($sortDirection, array('asc', 'desc'), true)) {
+		$page->addError('Invalid sort direction');
+		$sortDirection = 'asc';
+	}
 
 	// Security - Only Register Module Operators or Managers can see other customers
 	$organizationlist = new \Register\OrganizationList();
@@ -18,6 +34,10 @@
 
 	// Initialize Parameter Array
 	$find_parameters = array();
+	$controls = array(
+		'sort' => $sortField,
+		'order' => $sortDirection,
+	);
 	if (isset($_REQUEST['name'])) {
 		$find_parameters['name'] = $_REQUEST['name'];
 		$controls['like'] = array('name');

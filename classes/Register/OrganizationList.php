@@ -356,27 +356,37 @@
 				GROUP BY ro.id";
 			}
 				
-            if (isset($controls['sort'])) {
-                if (!$workingClass->hasField($controls['sort'])) {
-                    $this->error("Invalid sort field");
-                    return [];
-                }
-
-				switch($controls['sort']) {
-					case 'status':
-						$find_objects_query .= "
-						ORDER BY ro.status ".$controls['order'];
-						break;
-					default:
-						$find_objects_query .= "
-						ORDER BY ro.name ".$controls['order'];
-						break;
-				}
-			}
-			else {
-				$find_objects_query .= "
-				ORDER BY ro.name ";
-				if (isset($controls['order']) && !empty($controls['order'])) $find_objects_query .= $controls['order'];
+			$order = (isset($controls['order']) && preg_match('/^(asc|desc)$/i', (string) $controls['order'])) ? strtoupper($controls['order']) : 'ASC';
+			$sort = isset($controls['sort']) ? (string) $controls['sort'] : '';
+			$memberCountSql = "(SELECT COUNT(*) FROM register_users ru WHERE ru.organization_id = ro.id AND ru.automation = 0 AND ru.status IN ('NEW','ACTIVE'))";
+			$deviceCountSql = "(SELECT COUNT(*) FROM register_users ru WHERE ru.organization_id = ro.id AND ru.automation = 1 AND ru.status IN ('NEW','ACTIVE'))";
+			switch ($sort) {
+				case 'code':
+				case 'name':
+				case 'status':
+					$find_objects_query .= "
+					ORDER BY ro.`".$sort."` ".$order.", ro.id ASC";
+					break;
+				case 'members':
+					$find_objects_query .= "
+					ORDER BY ".$memberCountSql." ".$order.", ro.id ASC";
+					break;
+				case 'devices':
+					$find_objects_query .= "
+					ORDER BY ".$deviceCountSql." ".$order.", ro.id ASC";
+					break;
+				case '':
+					$find_objects_query .= "
+					ORDER BY ro.name ASC, ro.id ASC";
+					break;
+				default:
+					if (!$workingClass->hasField($sort)) {
+						$this->error("Invalid sort field");
+						return [];
+					}
+					$find_objects_query .= "
+					ORDER BY ro.name ".$order.", ro.id ASC";
+					break;
 			}
 
 			// Limit Clause
